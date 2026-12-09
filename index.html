@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="RnmVxTSV-_hKjPP0yF103DnJoVsc7TiBHnS3BAQxYh8">
+<title>Mungiz — منجز</title><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<header><img src="icon.png" alt=""><div><h1>MUNGIZ</h1><div class="ar">مُنْجِز</div></div></header>
+<p>Mungiz is a free task manager for Windows: tasks with reminders, an assistant that finds things in your files, meeting recording and summaries, desktop organizing, and a phone link. Everything is kept on your own PC.</p>
+<p dir="rtl" lang="ar">منجز برنامج مجاني لتنظيم يومك على ويندوز: مهام بتذكيرات، ومساعد يبحث في ملفاتك، وتسجيل الاجتماعات وتلخيصها، وتنظيم سطح المكتب، وربط بالهاتف. كل بياناتك تبقى على جهازك.</p>
+<div class="btns">
+  <a class="btn" id="dl" href="https://github.com/mohamedshihata011/mungiz-releases/releases/download/v1.1.17/Mungiz-Setup-1.1.17.exe">Download for Windows</a>
+  <a class="btn alt" href="app/">Open the phone app</a>
+</div>
+<p class="ver">Latest version: <b id="ver">1.1.17</b> · <span id="verDate">9 December 2026</span> · <a id="notes" href="https://github.com/mohamedshihata011/mungiz-releases/releases/tag/v1.1.17">What's new</a><br><span dir="rtl" lang="ar">أحدث إصدار: <b id="verAr">1.1.17</b></span></p>
+<p class="small">Already using Mungiz? It updates itself — no need to download again.</p>
+<h2>The phone app</h2>
+<p>Open <a href="app/">the phone app</a> on your phone, sign in with Google, and add it to your home screen. It shows the same tasks as Mungiz on your PC (in Mungiz on the PC: <b>Settings → Sync &amp; phone → Sign in with Google</b>). You can add tasks by typing or by voice, mark them done and edit them — even offline.</p>
+<h2>Your data</h2>
+<p>Mungiz has no servers and no accounts of its own. Synced tasks are kept in Mungiz's own hidden folder in <b>your</b> Google Drive, which only you can reach. Read the <a href="privacy.html">privacy policy</a>.</p>
+<footer><a href="privacy.html">Privacy policy</a> · <a href="https://github.com/mohamedshihata011/mungiz-releases/issues">Contact</a></footer>
+</div>
+<script>
+// keep the download link and version current even between page updates (GitHub's public release info)
+fetch('https://api.github.com/repos/mohamedshihata011/mungiz-releases/releases/latest').then(r => r.ok ? r.json() : null).then(r => {
+  if (!r) return;
+  const exe = (r.assets || []).find(a => /\.exe$/i.test(a.name));
+  const v = String(r.name || '').replace(/^Mungiz\s*/i, '');
+  if (exe && /^https:\/\/github\.com\//.test(exe.browser_download_url)) document.getElementById('dl').href = exe.browser_download_url;
+  if (/^\d+\.\d+\.\d+$/.test(v)) { document.getElementById('ver').textContent = v; document.getElementById('verAr').textContent = v; }
+  if (r.published_at) document.getElementById('verDate').textContent = new Date(r.published_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  if (/^https:\/\/github\.com\//.test(r.html_url || '')) document.getElementById('notes').href = r.html_url;
+}).catch(() => {});
+</script>
+</body></html>

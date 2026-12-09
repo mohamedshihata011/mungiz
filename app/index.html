@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6c8cff">
+<title>Mungiz</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  /* same look as the PC app; colors come from the PC (Settings → Appearance) through the sync file */
+  @font-face { font-family: 'Outfit'; src: url('fonts/outfit-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  :root { --bg-solid: #161820; --panel: rgba(255,255,255,.06); --panel-2: rgba(255,255,255,.1); --line: rgba(255,255,255,.1); --text: #eef0f6; --muted: #9aa0b0;
+    --accent: #6c8cff; --todo: #ff5c6c; --progress: #4aa8ff; --pending: #ffc542; --done: #3ddc84; --work: #38bdf8; --personal: #f472b6; --field: rgba(0,0,0,.25); }
+  :root.light { --panel: rgba(0,0,0,.05); --panel-2: rgba(0,0,0,.09); --line: rgba(0,0,0,.12); --text: #1c1f2a; --muted: #5c6272; --field: rgba(255,255,255,.7); color-scheme: light; }
+  :root:not(.light) { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg-solid); color: var(--text); font: 15px/1.45 'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans Arabic', sans-serif; }
+  body { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg-solid); }
+  .bar { position: relative; padding: calc(10px + env(safe-area-inset-top)) 14px 11px; display: flex; align-items: center; gap: 10px;
+    background: linear-gradient(115deg, color-mix(in srgb, var(--accent) 70%, transparent) 0%, color-mix(in srgb, #a46cff 52%, transparent) 30%,
+      color-mix(in srgb, var(--progress) 48%, transparent) 62%, color-mix(in srgb, var(--done) 40%, transparent) 100%);
+    background-size: 220% 100%; animation: drift 16s ease-in-out infinite alternate; }
+  .bar::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+    background: linear-gradient(90deg, var(--todo), var(--progress), var(--pending), var(--done), var(--todo)); background-size: 200% 100%; animation: flow 8s linear infinite;
+    box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 80%, transparent); }
+  @keyframes drift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+  @keyframes flow { from { background-position: 0% 0; } to { background-position: 200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .bar, .bar::after { animation: none; } }
+  .bar img { width: 30px; height: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  .wordmark { flex: 1; margin: 0; font-family: 'Outfit', 'Segoe UI', sans-serif; font-weight: 700; font-size: 23px; letter-spacing: .6px; line-height: 1;
+    background: linear-gradient(180deg, #fff 0%, #e9e4ff 55%, #c9bcff 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 1px 6px color-mix(in srgb, var(--accent) 70%, transparent)); }
+  :root.light .wordmark { background: linear-gradient(180deg, #3b2f9e, #6a3fd8); -webkit-background-clip: text; background-clip: text; filter: none; }
+  .who { font-size: 11.5px; color: color-mix(in srgb, var(--text) 80%, transparent); text-align: end; max-width: 45vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .help { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); font: 700 15px/1 inherit; flex: none; }
+  .sync { font-size: 12px; color: var(--muted); padding: 8px 14px 0; display: flex; gap: 8px; align-items: center; }
+  .sync .grow { flex: 1; }
+  .btn { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 13px; }
+  .btn.primary { background: var(--accent); border-color: transparent; color: #fff; font-weight: 600; box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 40%, transparent); }
+  /* All / Personal / Work */
+  .cats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin: 8px 12px 0; padding: 4px; border-radius: 13px; background: var(--panel); border: 1px solid var(--line); }
+  .cat { display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; border-radius: 10px; color: color-mix(in srgb, var(--text) 70%, transparent); font-size: 13.5px; font-weight: 600; }
+  .cat .n { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 9px; background: var(--panel-2); color: var(--text); }
+  .cat .n:empty { display: none; }
+  .cat.on { color: #fff; background: linear-gradient(135deg, var(--cc), color-mix(in srgb, var(--cc) 55%, #7a4dff)); box-shadow: 0 3px 12px color-mix(in srgb, var(--cc) 45%, transparent); }
+  .cat.on .n { background: rgba(255,255,255,.25); color: #fff; }
+  /* status boxes (today) — tap one to show only that status */
+  .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; padding: 8px 12px 0; }
+  .chip { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px 5px; border-radius: 11px; font-size: 11px; white-space: nowrap;
+    color: color-mix(in srgb, var(--text) 82%, transparent); border: 1px solid color-mix(in srgb, var(--c) 38%, transparent);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 30%, transparent), color-mix(in srgb, var(--c) 9%, transparent)); }
+  .chip::before { content: ''; position: absolute; inset: 0 0 55% 0; background: linear-gradient(180deg, rgba(255,255,255,.10), transparent); pointer-events: none; }
+  :root.light .chip::before { background: linear-gradient(180deg, rgba(255,255,255,.35), transparent); }
+  .chip b { font-size: 17px; font-weight: 700; color: color-mix(in srgb, var(--c) 55%, var(--text)); }
+  :root.light .chip b { color: color-mix(in srgb, var(--c) 70%, #000); }
+  .chip.on { border-color: var(--c); color: var(--text); box-shadow: 0 0 0 1px var(--c) inset, 0 4px 16px color-mix(in srgb, var(--c) 40%, transparent); }
+  .progress { height: 5px; margin: 8px 12px 4px; border-radius: 5px; background: var(--panel); overflow: hidden; display: flex; }
+  .progress span { height: 100%; transition: width .3s; }
+  main { padding: 2px 10px; }
+  h2 { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 14px 4px 6px; font-weight: 700; display: flex; gap: 8px; }
+  h2 .cnt { font-weight: 500; opacity: .8; }
+  h2.today { color: var(--accent); } h2.late { color: var(--todo); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; gap: 11px; padding: 11px 12px; margin-bottom: 6px; border-radius: 12px; border-inline-start: 4px solid var(--c);
+    background: linear-gradient(95deg, color-mix(in srgb, var(--c) 17%, transparent) 0%, var(--panel) 55%); box-shadow: 0 2px 8px rgba(0,0,0,.14); }
+  li[data-s="done"] { background: var(--panel); box-shadow: none; }
+  .status { width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid var(--c); flex: none; background: transparent; padding: 0;
+    box-shadow: 0 0 8px color-mix(in srgb, var(--c) 45%, transparent); display: grid; place-items: center; color: #111; font-size: 13px; font-weight: 800; }
+  li[data-s="done"] .status { background: var(--c); }
+  li[data-s="progress"] .status { background: linear-gradient(90deg, var(--c) 50%, transparent 50%); }
+  li[data-s="pending"] .status { background: radial-gradient(circle, var(--c) 0 3.5px, transparent 4px); }
+  li .body { flex: 1; min-width: 0; }
+  li .t { word-wrap: break-word; font-weight: 600; font-size: 14.5px; }
+  li[data-s="done"] .t { text-decoration: line-through; color: var(--muted); font-weight: 500; }
+  li .meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 3px; }
+  .tag { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 7px; background: color-mix(in srgb, var(--k) 20%, transparent); color: color-mix(in srgb, var(--k) 65%, var(--text)); }
+  .badge { font-size: 11px; padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .empty { text-align: center; color: var(--muted); padding: 40px 10px; }
+  footer { position: fixed; bottom: 0; left: 0; right: 0; background: color-mix(in srgb, var(--bg-solid) 92%, var(--text)); border-top: 1px solid var(--line);
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); z-index: 6; box-shadow: 0 -4px 16px rgba(0,0,0,.12); }
+  .addrow { display: flex; gap: 8px; }
+  .addrow input { flex: 1; min-width: 0; background: var(--field); border: 1px solid var(--line); border-radius: 12px; color: var(--text); font: inherit; padding: 11px 12px; outline: none; }
+  .addrow input:focus { border-color: var(--accent); }
+  .mic { width: 46px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font-size: 20px; box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 40%, transparent); }
+  .mic.on { background: var(--todo); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .6; } }
+  .opts { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; }
+  .pill { flex: none; font-size: 12.5px; padding: 6px 11px; border-radius: 999px; background: var(--panel); color: var(--muted); border: 1px solid var(--line); }
+  .pill.on { color: var(--text); background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 20; display: flex; align-items: flex-end; }
+  .sheet { width: 100%; background: var(--bg-solid); border-top: 3px solid var(--accent); border-radius: 18px 18px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .sheet label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+  .sheet input, .sheet select, .sheet textarea { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 10px; color: var(--text); font: inherit; padding: 10px; }
+  .sheet .row { display: flex; gap: 8px; } .sheet .row > * { flex: 1; }
+  .sheet .actions { display: flex; gap: 8px; margin-top: 16px; } .sheet .actions .grow { flex: 1; }
+  .stpick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stpick button { display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 12px; font: inherit; font-weight: 600; color: var(--text);
+    border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--c) 28%, transparent), color-mix(in srgb, var(--c) 8%, transparent)); }
+  .stpick button.on { border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset; }
+  .stpick i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+  .stitle { font-weight: 600; margin: 0 2px 12px; }
+  .danger { color: var(--todo); }
+  .signin { margin: 40px 16px; text-align: center; color: var(--muted); }
+  .signin img { width: 84px; border-radius: 20px; }
+  .signin h3 { color: var(--text); font-size: 20px; margin: 14px 0 6px; }
+  .toast { position: fixed; left: 50%; bottom: calc(160px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--text); color: var(--bg-solid); padding: 8px 14px; border-radius: 10px; font-size: 13px; z-index: 30; }
+  .hsheet { max-height: 85vh; overflow-y: auto; }
+  .hsheet h3 { margin: 4px 0 8px; font-size: 18px; }
+  .hsheet h4 { margin: 14px 0 4px; font-size: 14px; color: var(--accent); }
+  .hsheet p, .hsheet li { font-size: 14px; color: var(--text); margin: 4px 0; }
+  .hsheet li { display: list-item; background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
+  .hsheet ul { list-style: disc; } .hsheet ol { list-style: decimal; }
+  .hsheet ol, .hsheet ul { padding-inline-start: 20px; margin: 4px 0; }
+  .hsheet .lang { display: flex; gap: 6px; margin-bottom: 8px; }
+  .hsheet a { color: var(--accent); }
+  /* My time (a report made by the PC) */
+  .tview { max-height: 88vh; overflow-y: auto; }
+  .thead { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .thead .d { flex: 1; text-align: center; font-weight: 700; }
+  .thead .btn { min-width: 40px; }
+  .tbig { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 4px 2px 8px; }
+  .tbig .v { font-size: 28px; font-weight: 800; color: var(--accent); }
+  .tbig .l { font-size: 12.5px; color: var(--muted); }
+  .tstack { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--panel); }
+  .tlegend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 8px 2px; font-size: 12.5px; }
+  .tlegend i, .tapp i.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 5px; }
+  .tview h4 { margin: 16px 2px 6px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .thours { display: flex; align-items: flex-end; gap: 2px; height: 70px; }
+  .thours > div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
+  .thours i { width: 100%; border-radius: 3px 3px 0 0; background: var(--accent); min-height: 1px; }
+  .thours span { font-size: 9.5px; color: var(--muted); height: 12px; }
+  .tapp { display: grid; grid-template-columns: minmax(0, 38%) 1fr 62px; gap: 8px; align-items: center; font-size: 13px; margin: 5px 0; }
+  .tapp .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tapp .b { height: 8px; border-radius: 4px; background: var(--panel); overflow: hidden; } .tapp .b i { display: block; height: 100%; border-radius: 4px; }
+  .tapp b { font-size: 12.5px; text-align: end; }
+  .tweek { display: flex; gap: 6px; align-items: flex-end; height: 100px; }
+  .tweek > div { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; border-radius: 8px; padding: 3px 0; }
+  .tweek > div.on { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .tweek .col { flex: 1; width: 70%; display: flex; flex-direction: column-reverse; border-radius: 4px; overflow: hidden; }
+  .tweek span { font-size: 11px; color: var(--muted); }
+  .tnote { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+  .tnote b { color: var(--text); }
+  .tfoot { font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+  /* Meetings (summaries + minutes made on the PC; read-only here) */
+  .mlist .m { display: block; padding: 11px 12px; margin-bottom: 7px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); border-inline-start: 4px solid var(--k); }
+  .mlist .m .t { font-weight: 600; }
+  .mlist .m .s { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; align-items: center; }
+  .mtabs { display: flex; gap: 6px; margin: 4px 0 10px; }
+  .mtabs .pill { flex: 1; text-align: center; }
+  .msum h5 { margin: 14px 0 4px; font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
+  .msum p { margin: 4px 0; } .msum ul { list-style: disc; padding-inline-start: 20px; margin: 4px 0; }
+  .msum li { display: list-item; background: none; border: 0; padding: 2px 0; margin: 0; box-shadow: none; border-radius: 0; font-size: 14px; }
+  .paper { background: #fff; color: #1c1f2b; border-radius: 10px; padding: 14px 12px; box-shadow: 0 2px 12px rgba(0,0,0,.18); overflow-x: auto; }
+  .paper .mom { font-size: 12.5px; }
+  .paper .mom li { display: list-item; background: none; border: 0; padding: 0; margin: 0; box-shadow: none; border-radius: 0; }
+  /* Assistant ✨ (answered by Mungiz on the PC) */
+  .chat { display: flex; flex-direction: column; height: 82vh; }
+  .msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px 8px; }
+  .bub { max-width: 86%; padding: 9px 12px; border-radius: 14px; white-space: pre-wrap; word-wrap: break-word; font-size: 14.5px; }
+  .bub.me { align-self: flex-end; background: var(--accent); color: #fff; border-end-end-radius: 4px; }
+  .bub.ai { align-self: flex-start; background: var(--panel-2); border-end-start-radius: 4px; }
+  .bub.wait { align-self: flex-start; color: var(--muted); font-size: 13px; background: var(--panel); }
+  .bub small { display: block; font-size: 10.5px; opacity: .7; margin-top: 3px; }
+  .chatin { display: flex; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .chatin textarea { flex: 1; min-width: 0; resize: none; background: var(--field); border: 1px solid var(--line); border-radius: 12px; color: var(--text); font: inherit; padding: 10px 12px; max-height: 120px; }
+  .chatin .mic { width: 46px; }
+  .chat .hint { font-size: 12px; color: var(--muted); text-align: center; margin: 2px 0 6px; }
+  /* recording a meeting on the phone */
+  .recbtn { width: 100%; padding: 13px; border-radius: 14px; border: 0; font: inherit; font-weight: 700; font-size: 15px; color: #fff; margin-bottom: 10px;
+    background: linear-gradient(135deg, var(--todo), color-mix(in srgb, var(--todo) 55%, #7a4dff)); box-shadow: 0 4px 16px color-mix(in srgb, var(--todo) 40%, transparent); }
+  .recbox { text-align: center; padding: 6px 0; }
+  .recbox .clock { font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 10px 0 4px; }
+  .recbox .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--todo); margin-inline-end: 8px; animation: pulse 1s infinite; }
+  .recbox .lvl { height: 8px; border-radius: 4px; background: var(--panel); overflow: hidden; margin: 10px 20px; } .recbox .lvl i { display: block; height: 100%; width: 0; background: var(--done); transition: width .1s; }
+  .recform label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; text-align: start; }
+  .recform input, .recform select { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 10px; color: var(--text); font: inherit; padding: 10px; }
+  .recform .row { display: flex; gap: 8px; } .recform .row > * { flex: 1; }
+  .pend { padding: 10px 12px; margin-bottom: 7px; border-radius: 12px; background: var(--panel); border: 1px dashed var(--line); font-size: 13px; }
+  .pend b { display: block; font-size: 14px; }
+  .bigbtn { width: 100%; padding: 14px; border-radius: 14px; font: inherit; font-weight: 700; font-size: 16px; margin-top: 12px; border: 0; color: #fff; background: var(--accent); }
+  .bigbtn.stop { background: var(--todo); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"><img src="icon-192.png" alt=""><h1 class="wordmark">Mungiz</h1><div class="who" id="who"></div><button class="help" id="bellBtn" aria-label="Notifications">🔕</button><button class="help" id="aiBtn" aria-label="Assistant">✨</button><button class="help" id="meetBtn" aria-label="Meetings">📋</button><button class="help" id="timeBtn" aria-label="My time">⏱</button><button class="help" id="helpBtn" aria-label="Help">?</button></div>
+  <div class="sync"><span class="grow" id="syncText">Not signed in</span><button class="btn" id="signBtn">Sign in with Google</button></div>
+  <div class="cats" id="tabs">
+    <div class="cat" data-c="all" style="--cc:var(--accent)">All<b class="n" id="nAll"></b></div>
+    <div class="cat" data-c="personal" style="--cc:var(--personal)">👤 Personal<b class="n" id="nPersonal"></b></div>
+    <div class="cat" data-c="work" style="--cc:var(--work)">💼 Work<b class="n" id="nWork"></b></div>
+  </div>
+</header>
+<div class="summary" id="summary">
+  <div class="chip" data-f="todo" style="--c:var(--todo)"><b id="sTodo">0</b>Not started</div>
+  <div class="chip" data-f="progress" style="--c:var(--progress)"><b id="sProgress">0</b>In progress</div>
+  <div class="chip" data-f="pending" style="--c:var(--pending)"><b id="sPending">0</b>Pending</div>
+  <div class="chip" data-f="done" style="--c:var(--done)"><b id="sDone">0</b>Done</div>
+</div>
+<div class="progress" id="prog"></div>
+<main id="list"></main>
+<div class="signin" id="welcome" hidden>
+  <img src="icon-192.png" alt="">
+  <h3>Your Mungiz tasks, on your phone</h3>
+  <p>Sign in with the same Google account you use in Mungiz on your PC (Settings → Sync &amp; phone → Sign in with Google). Tap <b>?</b> at the top for help. Your tasks stay in Mungiz's own hidden folder in your Drive — only you can see them.</p>
+</div>
+<footer>
+  <div class="addrow"><input id="newTitle" placeholder="Add a task — or press 🎤" dir="auto" enterkeyhint="done"><button class="mic" id="mic" aria-label="Speak a task">🎤</button></div>
+  <div class="opts" id="opts">
+    <span class="pill on" data-d="0">Today</span><span class="pill" data-d="1">Tomorrow</span><span class="pill" id="pickDay">📅 Pick a day</span>
+    <span class="pill" id="newCat">👤 Personal</span><span class="pill" id="voiceLang">🗣 العربية</span>
+  </div>
+  <input type="date" id="dayInput" hidden>
+</footer>
+<div class="sheet-bg" id="sheetBg" hidden>
+  <div class="sheet">
+    <label>Task</label><textarea id="eTitle" rows="2" dir="auto"></textarea>
+    <div class="row"><div><label>Day</label><input type="date" id="eDate"></div><div><label>Time</label><input type="time" id="eTime"></div></div>
+    <div class="row"><div><label>Status</label><select id="eStatus"><option value="todo">Not started</option><option value="progress">In progress</option><option value="pending">Pending</option><option value="done">Done</option></select></div>
+      <div><label>List</label><select id="eCat"><option value="personal">Personal</option><option value="work">Work</option></select></div></div>
+    <label>Notes</label><textarea id="eNotes" rows="2" dir="auto"></textarea>
+    <div class="actions"><button class="btn danger" id="eDel">Delete</button><span class="grow"></span><button class="btn" id="eCancel">Cancel</button><button class="btn primary" id="eSave">Save</button></div>
+  </div>
+</div>
+<div class="sheet-bg" id="stBg" hidden>
+  <div class="sheet">
+    <div class="stitle" id="stTitle" dir="auto"></div>
+    <div class="stpick" id="stPick">
+      <button data-s="todo" style="--c:var(--todo)"><i></i>Not started</button><button data-s="progress" style="--c:var(--progress)"><i></i>In progress</button>
+      <button data-s="pending" style="--c:var(--pending)"><i></i>Pending</button><button data-s="done" style="--c:var(--done)"><i></i>Done</button>
+    </div>
+    <div class="actions"><button class="btn" id="stEdit">✎ Edit task</button><span class="grow"></span><button class="btn" id="stClose">Close</button></div>
+  </div>
+</div>
+<div class="sheet-bg" id="aiBg" hidden>
+  <div class="sheet chat">
+    <div class="thead"><span class="d">✨ Assistant</span><button class="btn" id="aiClear" aria-label="Clear">🗑</button><button class="btn" id="aiClose">✕</button></div>
+    <div class="hint">Answered by Mungiz on your PC — your PC must be on. Same assistant: tasks, calendar, files, meetings.</div>
+    <div class="msgs" id="aiMsgs"></div>
+    <div class="chatin"><textarea id="aiText" rows="1" dir="auto" placeholder="Ask or tell Mungiz… — or press 🎤"></textarea><button class="mic" id="aiMic" aria-label="Speak">🎤</button><button class="mic" id="aiSend" aria-label="Send">➤</button></div>
+  </div>
+</div>
+<div class="sheet-bg" id="meetBg" hidden>
+  <div class="sheet tview">
+    <div class="thead"><button class="btn" id="mBack" aria-label="Back" hidden>‹</button><span class="d" id="mHead">Meetings</span><button class="btn" id="mClose">✕</button></div>
+    <div id="mBody"></div>
+  </div>
+</div>
+<div class="sheet-bg" id="timeBg" hidden>
+  <div class="sheet tview">
+    <div class="thead"><button class="btn" id="tPrev" aria-label="Previous day">‹</button><span class="d" id="tDay">Today</span><button class="btn" id="tNext" aria-label="Next day">›</button><button class="btn" id="tClose">✕</button></div>
+    <div id="tBody"></div>
+  </div>
+</div>
+<div class="sheet-bg" id="helpBg" hidden>
+  <div class="sheet hsheet">
+    <div class="lang"><span class="pill on" data-l="ar">العربية</span><span class="pill" data-l="en">English</span><span class="grow" style="flex:1"></span><button class="btn" id="helpClose">✕</button></div>
+    <div id="helpAr" dir="rtl">
+      <h3>طريقة الاستخدام</h3>
+      <h4>أول مرة</h4>
+      <ol>
+        <li>على الكمبيوتر: في منجز افتح ⚙ ← <b>Sync &amp; phone</b> ← <b>Sign in with Google</b>.</li>
+        <li>هنا: اضغط <b>Sign in with Google</b> بنفس الحساب، فتظهر مهامك.</li>
+        <li>ثبّته كتطبيق: أندرويد: قائمة ⋮ في Chrome ← <b>Install app</b>. آيفون: من Safari زر المشاركة ⬆️ ← <b>Add to Home Screen</b>.</li>
+      </ol>
+      <h4>إضافة مهمة</h4>
+      <ul>
+        <li>اكتبها في الأسفل واضغط Enter، أو اضغط 🎤 وتكلم.</li>
+        <li>اكتب اليوم والساعة في الجملة: «اتصل بأحمد بكرة الساعة 5 مساء»، «اجتماع النهارده 8 م».</li>
+        <li>أو اختر من الأزرار: Today / Tomorrow / 📅 Pick a day، و👤 Personal أو 💼 Work. وزر 🗣 يغيّر لغة الإملاء الصوتي.</li>
+      </ul>
+      <h4>المهام</h4>
+      <ul>
+        <li>اضغط الدائرة لتغيير الحالة: Not started / In progress / Pending / Done. اضغط اسم المهمة للتعديل أو الحذف (اليوم، الساعة، الحالة، القائمة، الملاحظات).</li>
+        <li>في الأعلى: All / Personal / Work. المربعات الأربعة تعرض عدد مهام اليوم في كل حالة؛ اضغط مربعًا لعرض هذه الحالة فقط، واضغطه مرة أخرى لعرض الكل.</li>
+        <li>الألوان والثيم (فاتح أو غامق) تأتي من منجز على الكمبيوتر: ⚙ ← <b>Appearance</b>. تتغير هنا بعد المزامنة التالية.</li>
+      </ul>
+      <h4>✨ المساعد</h4>
+      <ul>
+        <li>زر ✨ في الأعلى: اسأل أو اطلب كما تفعل في مساعد الكمبيوتر: «إيه مواعيدي بكرة؟»، «ضيف مهمة اتصل بأحمد الخميس 5»، «فين ملف عرض السعر؟».</li>
+        <li>منجز على الكمبيوتر هو الذي يرد، بنفس الإعدادات ومفتاح الذكاء الاصطناعي (المفتاح لا يخرج من الكمبيوتر). لذلك يجب أن يكون الكمبيوتر يعمل ومنجز مفتوحًا والمزامنة مفعّلة. يصل الرد خلال 10 إلى 30 ثانية تقريبًا.</li>
+        <li>إذا كان الكمبيوتر مغلقًا يبقى السؤال منتظرًا، ويرد منجز عليه عند تشغيل الكمبيوتر (خلال 24 ساعة). تعديل الملفات لا يتم من الهاتف.</li>
+      </ul>
+      <h4>📋 الاجتماعات</h4>
+      <ul>
+        <li>زر 📋 في الأعلى يعرض اجتماعاتك المسجّلة على الكمبيوتر (آخر 90 يومًا): الملخص (Summary) ومحضر الاجتماع (Minutes) بنفس شكل الكمبيوتر.</li>
+        <li>لتشغيله: على الكمبيوتر ⚙ ← <b>Sync &amp; phone</b> ← اختر <b>Show my meetings on my phone too</b>. يصل الملخص والمحضر فقط، ولا يصل التسجيل أو النص الكامل أبدًا. التعديل وتنزيل PDF أو Word من الكمبيوتر.</li>
+      </ul>
+      <h4>🎙 تسجيل اجتماع من الهاتف</h4>
+      <ul>
+        <li>📋 ← <b>🎙 Record a meeting</b>: اكتب اسم الاجتماع، واختر اللغة، واضغط <b>Start</b>. ضع الهاتف في منتصف الطاولة.</li>
+        <li><b>اترك التطبيق مفتوحًا والشاشة تعمل</b> حتى تنتهي (منجز يمنع الشاشة من الإطفاء)؛ إذا أغلقت التطبيق أو انتقلت لتطبيق آخر قد يتوقف التسجيل.</li>
+        <li>يُرفع الصوت أثناء الاجتماع إلى المجلد المخفي في Google Drive الخاص بك على أجزاء كل 5 دقائق، ويبقى على الهاتف إذا لم يوجد إنترنت حتى يُرفع.</li>
+        <li>منجز على الكمبيوتر يحوّل الصوت إلى نص على الكمبيوتر نفسه، ثم يعمل الملخص ومحضر الاجتماع، ويحذف الصوت من Drive. يظهر الاجتماع هنا في 📋 بعد ذلك (يحتاج الكمبيوتر يعمل؛ ساعة اجتماع تأخذ حوالي 10 إلى 30 دقيقة).</li>
+        <li>اجتماعات Teams على الهاتف نفسه غالبًا لا يمكن تسجيلها (الهاتف لا يسمح باستخدام الميكروفون لتطبيق آخر أثناء المكالمة). سجّلها من الكمبيوتر.</li>
+      </ul>
+      <h4>⏱ وقتي (My time)</h4>
+      <ul>
+        <li>زر ⏱ في الأعلى يعرض تقرير وقتك على الكمبيوتر لآخر 7 أيام: الوقت النشط، وأنواع العمل، والساعات، والبرامج، والوقت على المهام.</li>
+        <li>لتشغيله: على الكمبيوتر افتح <b>My time</b> واختر <b>Track my time automatically</b> و<b>Show this report on my phone</b>. يصل الإجمالي وأسماء البرامج فقط، ولا تصل عناوين النوافذ أبدًا. يتحدث كل 10 دقائق تقريبًا.</li>
+      </ul>
+      <h4>🔔 الإشعارات</h4>
+      <ul>
+        <li>اضغط 🔕 في الأعلى ثم <b>Allow</b>. يصبح 🔔، ويصل إشعار «Mungiz notifications are on» خلال دقيقة تقريبًا.</li>
+        <li>تصلك تذكيرات المهام في موعدها، ورد المساعد ✨ عندما يجهز، وإشعار عندما يجهز اجتماع سجّلته من الهاتف. تصل حتى لو كان التطبيق مغلقًا.</li>
+        <li>منجز على الكمبيوتر هو الذي يرسلها، لذلك يجب أن يكون الكمبيوتر يعمل ومنجز مفتوحًا والمزامنة مفعّلة.</li>
+        <li>آيفون: تعمل فقط بعد تثبيت التطبيق على الشاشة الرئيسية (Add to Home Screen) وفتحه من أيقونته (iOS 16.4 أو أحدث).</li>
+        <li>للإيقاف: اضغط 🔔 مرة أخرى.</li>
+      </ul>
+      <h4>المزامنة</h4>
+      <ul>
+        <li>عند فتح التطبيق اضغط <b>⟳ Sync</b> مرة واحدة. بعدها كل تغيير يصل للكمبيوتر خلال أقل من دقيقة.</li>
+        <li>يعمل بدون إنترنت، ويرسل التغييرات عند عودة الاتصال.</li>
+        <li>لو لم تظهر مهامك: تأكد أنه نفس حساب Google على الكمبيوتر، وأن Sync مفعّل هناك.</li>
+      </ul>
+      <h4>الخصوصية</h4>
+      <p>مهامك في مجلد مخفي خاص بمنجز داخل Google Drive الخاص بك فقط. <a href="../privacy.html" target="_blank">سياسة الخصوصية</a></p>
+    </div>
+    <div id="helpEn" hidden>
+      <h3>How to use it</h3>
+      <h4>First time</h4>
+      <ol>
+        <li>On the PC: in Mungiz open ⚙ → <b>Sync &amp; phone</b> → <b>Sign in with Google</b>.</li>
+        <li>Here: press <b>Sign in with Google</b> with the same account; your tasks appear.</li>
+        <li>Install it as an app: Android: Chrome's ⋮ menu → <b>Install app</b>. iPhone: in Safari, Share ⬆️ → <b>Add to Home Screen</b>.</li>
+      </ol>
+      <h4>Add a task</h4>
+      <ul>
+        <li>Type it at the bottom and press Enter, or press 🎤 and speak.</li>
+        <li>Say the day and time in the sentence: "call Ahmed tomorrow at 5pm", "gym today at 7".</li>
+        <li>Or use the chips: Today / Tomorrow / 📅 Pick a day, and 👤 Personal or 💼 Work. 🗣 switches the voice language.</li>
+      </ul>
+      <h4>Tasks</h4>
+      <ul>
+        <li>Tap the circle to change the status: Not started / In progress / Pending / Done. Tap the task's name to edit or delete it (day, time, status, list, notes).</li>
+        <li>At the top: All / Personal / Work. The four boxes count today's tasks by status; tap one to show only that status, tap it again to show all.</li>
+        <li>Colors and the light or dark theme come from Mungiz on your PC: ⚙ → <b>Appearance</b>. They change here at the next sync.</li>
+      </ul>
+      <h4>✨ Assistant</h4>
+      <ul>
+        <li>The ✨ button at the top: ask or tell it anything you would ask the PC assistant: "what's on tomorrow?", "add call Ahmed Thursday at 5", "where is the price quote file?".</li>
+        <li>Mungiz on your PC answers, with its own settings and AI key (the key never leaves the PC). So your PC must be on, with Mungiz running and sync on. Answers take about 10–30 seconds.</li>
+        <li>If the PC is off, the question waits and Mungiz answers when the PC is back on (within 24 hours). Files are never changed from the phone.</li>
+      </ul>
+      <h4>📋 Meetings</h4>
+      <ul>
+        <li>The 📋 button at the top shows the meetings you recorded on the PC (last 90 days): the Summary and the Minutes of Meeting, laid out like on the PC.</li>
+        <li>To turn it on: on the PC ⚙ → <b>Sync &amp; phone</b> → tick <b>Show my meetings on my phone too</b>. Only the summary and the minutes come over — never the recording or the full transcript. Edit and download PDF / Word on the PC.</li>
+      </ul>
+      <h4>🎙 Record a meeting on the phone</h4>
+      <ul>
+        <li>📋 → <b>🎙 Record a meeting</b>: type the meeting's name, pick the language and press <b>Start</b>. Put the phone in the middle of the table.</li>
+        <li><b>Keep the app open and the screen on</b> until the end (Mungiz keeps the screen awake); closing the app or switching to another app may stop the recording.</li>
+        <li>The audio goes to your own Google Drive's hidden folder during the meeting in 5-minute parts, and stays on the phone if there's no internet until it can go.</li>
+        <li>Mungiz on your PC turns it into text on the PC itself, makes the summary and the Minutes of Meeting, and deletes the audio from Drive. The meeting then shows here in 📋 (the PC must be on; an hour of meeting takes about 10–30 minutes).</li>
+        <li>Teams calls on the phone itself usually can't be recorded (the phone doesn't let another app use the microphone during a call). Record those on the PC.</li>
+      </ul>
+      <h4>⏱ My time</h4>
+      <ul>
+        <li>The ⏱ button at the top shows your PC's time report for the last 7 days: active time, kinds of work, hours, apps and time on tasks.</li>
+        <li>To turn it on: on the PC open <b>My time</b> and tick <b>Track my time automatically</b> and <b>Show this report on my phone</b>. Only totals and app names come over — never window titles. It updates about every 10 minutes.</li>
+      </ul>
+      <h4>🔔 Notifications</h4>
+      <ul>
+        <li>Tap 🔕 at the top, then <b>Allow</b>. It turns into 🔔, and a "Mungiz notifications are on" notification arrives within about a minute.</li>
+        <li>You get your task reminders on time, the assistant's ✨ answer when it's ready, and a note when a meeting you recorded on the phone is ready — even when the app is closed.</li>
+        <li>Mungiz on your PC sends them, so the PC must be on with Mungiz running and sync on.</li>
+        <li>iPhone: they only work once the app is on your Home Screen (Add to Home Screen) and opened from its icon (iOS 16.4 or later).</li>
+        <li>To stop them: tap 🔔 again.</li>
+      </ul>
+      <h4>Sync</h4>
+      <ul>
+        <li>When you open the app press <b>⟳ Sync</b> once. After that every change reaches the PC in under a minute.</li>
+        <li>Works offline, and sends your changes when you're back online.</li>
+        <li>Tasks missing? Make sure it's the same Google account as on the PC, and that sync is on there.</li>
+      </ul>
+      <h4>Privacy</h4>
+      <p>Your tasks live only in Mungiz's hidden folder in your own Google Drive. <a href="../privacy.html" target="_blank">Privacy policy</a></p>
+    </div>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="sync.js"></script>
+<script src="momdoc.js"></script>
+<script src="app.js"></script>
+<script async defer src="https://accounts.google.com/gsi/client" onload="window.mzGisReady && window.mzGisReady()"></script>
+</body>
+</html>

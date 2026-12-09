@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mungiz — Privacy policy</title><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<header><img src="icon.png" alt=""><div><h1>MUNGIZ</h1><div class="muted">Privacy policy · effective 6 December 2026</div></div></header>
+
+<p>Mungiz ("the app") is a task manager for Windows with a companion phone web app. This policy explains what data the app uses and where it goes. In short: <b>the developer of Mungiz does not collect, receive, store, sell or share your data.</b> Mungiz has no servers and no user accounts of its own.</p>
+
+<h2>Data kept on your devices</h2>
+<ul>
+  <li>The Windows app stores your tasks, settings, meeting notes and other app data in a folder on your PC (<code>%APPDATA%\desk-manager</code>). Keys and sign-in tokens you add are stored encrypted with Windows' own protection.</li>
+  <li>The phone app stores a copy of your tasks in your browser's storage on your phone.</li>
+</ul>
+
+<h2>Google account data</h2>
+<p>Signing in with Google is optional. If you do, Mungiz asks Google for these permissions:</p>
+<ul>
+  <li><b>Your email address</b> (<code>openid</code>, <code>email</code>) — only to show which account is connected.</li>
+  <li><b>Mungiz's own app folder in your Google Drive</b> (<code>drive.appdata</code>) — to keep one file, <code>mungiz-sync.json</code>, with your tasks, so your PCs and phone show the same tasks. The same file carries your Mungiz colors and, only if you tick “Show this report on my phone” in My time, a summary of your time (minutes per kind of work, per hour and per app name for the last 7 days — never window titles); meetings you record with the phone app (the audio is kept there only until Mungiz on your PC has turned it into text, then deleted; the text stays on your PC); the questions you ask the assistant ✨ in the phone app and the answers Mungiz on your PC writes back (in two small files next to it, <code>mungiz-ask.json</code> and <code>mungiz-answer.json</code>; your PC sends each question to the AI provider you chose there, as it does for the PC assistant); and, only if you tick “Show my meetings on my phone too”, the summaries and Minutes of Meeting of your meetings of the last 90 days (never the recordings or the full transcripts). This permission does not let Mungiz see, change or delete any other file in your Drive, and the folder is hidden from other apps.</li>
+  <li><b>Your calendar events</b> (<code>calendar.events</code>) — used by the Windows app to: show your events next to your tasks; add your tasks that have a time as events (and update or remove them when you change the task); follow changes you make to those events in Google Calendar; name a recorded call after the meeting happening at that time; include the day's events in your own Telegram brief if you set one up; and let the assistant read or add an event when you ask it to. You can untick the calendar on Google's sign-in page; task sync still works without it.</li>
+</ul>
+<p>If you ask Mungiz's assistant a question about your calendar, only the event details needed for the answer are sent to the AI provider you chose (see "Optional services" below), and only to answer you.</p>
+<p>This data moves only between your device and Google. It is never sent to the developer or to anyone else, and it is not used for advertising or to train AI models.</p>
+<p>Mungiz's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+
+<h2>Optional services you choose</h2>
+<ul>
+  <li><b>AI assistant</b> — if you add your own key for an AI service (for example Google Gemini or Groq), the text you send to the assistant and the file contents it reads to answer you are sent to that service, under its own terms.</li>
+  <li><b>Telegram</b> — if you link your own Telegram bot, messages between you and your bot pass through Telegram.</li>
+  <li><b>Updates</b> — the Windows app checks GitHub for new versions; GitHub can see your IP address when it does.</li>
+  <li><b>Phone notifications</b> — if you tap 🔔 in the phone app, your phone's browser gives it a push address from its own push service (Google for Android/Chrome, Apple for iPhone). The phone keeps that address in a small file in Mungiz's hidden folder in your Google Drive (<code>mungiz-push-sub-….json</code>), next to Mungiz's notification key (<code>mungiz-push.json</code>). Mungiz on your PC then sends your reminders, the assistant's answers and "your meeting is ready" notes to that address. Each notification is encrypted on your PC so that only your phone can read it; the push service only carries it. Tap 🔔 again to stop.</li>
+</ul>
+
+<h2>Removing your data</h2>
+<ul>
+  <li>Turn off sync or press Disconnect in Mungiz's settings.</li>
+  <li>Remove Mungiz's access at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+  <li>Delete the synced file: Google Drive (web) → Settings → Manage apps → Mungiz → Options → Delete hidden app data.</li>
+  <li>Uninstalling the Windows app and clearing the phone app's site data removes the local copies.</li>
+</ul>
+
+<h2>Children</h2>
+<p>Mungiz is not directed at children under 13.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, the new version will be posted on this page with a new date.</p>
+
+<h2>Contact</h2>
+<p>Questions: open an issue at <a href="https://github.com/mohamedshihata011/mungiz-releases/issues">github.com/mohamedshihata011/mungiz-releases/issues</a>.</p>
+
+<footer><a href="./">Home</a></footer>
+</div></body></html>
